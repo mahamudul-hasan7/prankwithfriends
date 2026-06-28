@@ -704,15 +704,35 @@ p {
   z-index: 45;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 8px;
-  background: rgba(10, 14, 20, 0.78);
+  background: rgba(10, 14, 20, 0.42);
   color: white;
-  font-weight: 800;
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0.42;
   backdrop-filter: blur(14px);
+  transition:
+    opacity 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.runner-exit:hover,
+.runner-exit:focus-visible {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(10, 14, 20, 0.78);
+  opacity: 1;
+}
+
+.runner-exit svg {
+  width: 15px;
+  height: 15px;
 }
 
 .prank-stage {
@@ -2131,6 +2151,11 @@ p {
   .runner-exit {
     right: 10px;
     top: 10px;
+    padding: 0 9px;
+  }
+
+  .runner-exit span {
+    display: none;
   }
 
   .hack-command-bar h2 {

@@ -106,6 +106,8 @@ let selectedPrank = pranks[0].id;
 let activeFilter = "all";
 let timers = [];
 let audioContext = null;
+let jumpscareLoopActive = false;
+let nextJumpscareScheduled = false;
 
 function getAudioContext() {
   const Context = window.AudioContext || window.webkitAudioContext;
@@ -126,6 +128,29 @@ function setTimer(callback, delay) {
   const timer = window.setTimeout(callback, delay);
   timers.push(timer);
   return timer;
+}
+
+function trimChildren(element, maxItems, keepFirst = false) {
+  while (element && element.children.length > maxItems) {
+    const child = keepFirst ? element.children[1] : element.firstElementChild;
+    if (!child) return;
+    child.remove();
+  }
+}
+
+function trimChildrenFromEnd(element, maxItems) {
+  while (element && element.children.length > maxItems) {
+    element.lastElementChild.remove();
+  }
+}
+
+function scheduleAutoStart(button, delay = 900) {
+  if (!button) return;
+  setTimer(() => {
+    if (!runnerView.classList.contains("hidden") && !button.disabled) {
+      button.click();
+    }
+  }, delay);
 }
 
 function clearTimers() {
@@ -163,6 +188,7 @@ function configFromInputs() {
     name: cleanText(nameInput.value, "friend"),
     delay: delayInput.value,
     message: cleanText(messageInput.value, "Please wait while verification continues."),
+    autoStart: false,
   };
 }
 
@@ -173,6 +199,7 @@ function configFromUrl() {
     name: cleanText(params.get("n"), "friend"),
     delay: params.get("d") || "normal",
     message: cleanText(params.get("m"), "Please wait while verification continues."),
+    autoStart: true,
   };
 }
 
@@ -428,6 +455,8 @@ function hideReveal() {
 }
 
 function showJumpscare(message) {
+  if (jumpscare.classList.contains("show")) return;
+  jumpscareLoopActive = true;
   jumpscare.classList.add("show");
   jumpscare.setAttribute("aria-hidden", "false");
   scream();
@@ -436,11 +465,19 @@ function showJumpscare(message) {
     jumpscare.setAttribute("aria-hidden", "true");
     showReveal(message);
   }, 1350);
-  setTimer(() => showJumpscare(message), 9200);
+  if (!nextJumpscareScheduled) {
+    nextJumpscareScheduled = true;
+    setTimer(() => {
+      nextJumpscareScheduled = false;
+      if (jumpscareLoopActive) showJumpscare(message);
+    }, 9200);
+  }
 }
 
 function stopRunner() {
   clearTimers();
+  jumpscareLoopActive = false;
+  nextJumpscareScheduled = false;
   hideReveal();
   jumpscare.classList.remove("show");
   jumpscare.setAttribute("aria-hidden", "true");
@@ -498,7 +535,8 @@ function runJumpscare(config) {
   const targetBtn = document.querySelector("#targetBtn");
   const focusStatus = document.querySelector("#focusStatus");
 
-  startFocus.addEventListener("click", () => {
+  function startCalibration() {
+    if (startFocus.disabled) return;
     getAudioContext();
     startFocus.disabled = true;
     targetBtn.classList.add("is-armed");
@@ -509,7 +547,10 @@ function runJumpscare(config) {
       beep("soft");
     }, delayMs(config.delay) * 0.45);
     setTimer(() => showJumpscare(config.message), delayMs(config.delay));
-  });
+  }
+
+  startFocus.addEventListener("click", startCalibration);
+  if (config.autoStart) scheduleAutoStart(startFocus, 1100);
 
   targetBtn.addEventListener("click", () => {
     if (startFocus.disabled) return;
@@ -613,6 +654,7 @@ function runScanner(config) {
         "beforeend",
         `<div class="scan-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`,
       );
+      trimChildren(scannerList, 14);
       beep(index >= 3 ? "danger" : "soft");
       if (index === rows.length - 1) {
         const loopRows = [
@@ -631,6 +673,7 @@ function runScanner(config) {
             "beforeend",
             `<div class="scan-row"><span>${escapeHtml(row[0])}</span><strong>${escapeHtml(row[1])}</strong></div>`,
           );
+          trimChildren(scannerList, 14);
           scannerList.scrollTop = scannerList.scrollHeight;
           beep(loopIndex % 2 === 0 ? "danger" : "soft");
           loopIndex += 1;
@@ -667,6 +710,7 @@ function runTerminal(config) {
   lines.forEach((line, index) => {
     setTimer(() => {
       terminal.insertAdjacentHTML("beforeend", `<p class="terminal-line">$ ${line}</p>`);
+      trimChildren(terminal, 90);
       terminal.scrollTop = terminal.scrollHeight;
       beep(index > 7 ? "danger" : "soft");
       if (index === lines.length - 1) {
@@ -681,6 +725,7 @@ function runTerminal(config) {
         function loopTerminal() {
           const line = loopLines[loopIndex % loopLines.length];
           terminal.insertAdjacentHTML("beforeend", `<p class="terminal-line">$ ${line}</p>`);
+          trimChildren(terminal, 90);
           terminal.scrollTop = terminal.scrollHeight;
           beep(loopIndex % 2 === 0 ? "danger" : "soft");
           loopIndex += 1;
@@ -872,6 +917,7 @@ function runHacker(config) {
       "afterbegin",
       `<p><span>${escapeHtml(label)}</span><strong>${escapeHtml(state)}</strong></p>`,
     );
+    trimChildrenFromEnd(packetList, 8);
   }
 
   function addLog(line, danger = false) {
@@ -879,6 +925,7 @@ function runHacker(config) {
       "beforeend",
       `<p class="hacker-line ${danger ? "danger" : ""}">[${new Date().toLocaleTimeString()}] ${escapeHtml(line)}</p>`,
     );
+    trimChildren(breachLog, 80);
     breachLog.scrollTop = breachLog.scrollHeight;
   }
 
@@ -1091,6 +1138,7 @@ function runMeeting(config) {
 
   function addParticipant(label) {
     participantList.insertAdjacentHTML("beforeend", `<span>${escapeHtml(label)}</span>`);
+    trimChildren(participantList, 12, true);
   }
 
   function addChat(person, text, scary = false) {
@@ -1098,6 +1146,7 @@ function runMeeting(config) {
       "beforeend",
       `<p class="${scary ? "scary" : ""}"><span>${escapeHtml(person)}</span>${escapeHtml(text)}</p>`,
     );
+    trimChildren(meetingChat, 19, true);
     meetingChat.scrollTop = meetingChat.scrollHeight;
   }
 
@@ -1115,8 +1164,10 @@ function runMeeting(config) {
     setTimer(tickRecording, 1000);
   }
 
-  joinButton.addEventListener("click", () => {
+  function startMeeting() {
+    if (joinButton.disabled) return;
     getAudioContext();
+    joinButton.disabled = true;
     lobby.classList.add("hidden");
     room.classList.remove("hidden");
     meetingStatus.textContent = "Connected";
@@ -1168,7 +1219,10 @@ function runMeeting(config) {
     events.forEach((event, index) => {
       setTimer(event, 700 + index * pace);
     });
-  });
+  }
+
+  joinButton.addEventListener("click", startMeeting);
+  if (config.autoStart) scheduleAutoStart(joinButton, 1400);
 }
 
 function runCaptcha(config) {
@@ -1221,6 +1275,11 @@ function runCaptcha(config) {
 
   document.querySelector("#captchaBox").addEventListener("click", fail);
   document.querySelector("#captchaSubmit").addEventListener("click", fail);
+  if (config.autoStart) {
+    setTimer(fail, 1200);
+    setTimer(fail, 2800);
+    setTimer(fail, 4400);
+  }
 }
 
 function runNetwork(config) {
@@ -1246,9 +1305,11 @@ function runNetwork(config) {
     [100, `${config.name}'s result: manual review required.`],
   ];
 
-  networkStart.addEventListener("click", () => {
+  function startNetwork() {
+    if (networkStart.disabled) return;
     getAudioContext();
     networkStart.disabled = true;
+    networkStart.textContent = "Testing...";
     states.forEach(([percent, text], index) => {
       setTimer(() => {
         networkBar.style.width = `${percent}%`;
@@ -1273,7 +1334,10 @@ function runNetwork(config) {
         }
       }, 300 + index * (delayMs(config.delay) / 2.7));
     });
-  });
+  }
+
+  networkStart.addEventListener("click", startNetwork);
+  if (config.autoStart) scheduleAutoStart(networkStart, 1100);
 }
 
 async function copyLink(button = copyBtn) {
