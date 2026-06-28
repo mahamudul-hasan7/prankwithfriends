@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PulseDesk</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <svg class="icon-sprite" aria-hidden="true">
+      <symbol id="icon-copy" viewBox="0 0 24 24">
+        <path d="M8 8.4a2.4 2.4 0 0 1 2.4-2.4h6.2A2.4 2.4 0 0 1 19 8.4v6.2a2.4 2.4 0 0 1-2.4 2.4h-6.2A2.4 2.4 0 0 1 8 14.6Z" />
+        <path d="M6 14.5a2.5 2.5 0 0 1-2-2.45V5.5A2.5 2.5 0 0 1 6.5 3H13a2.5 2.5 0 0 1 2.45 2" />
+      </symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24">
+        <path d="M7.5 5.8v12.4a1.2 1.2 0 0 0 1.86 1l9.3-6.2a1.2 1.2 0 0 0 0-2l-9.3-6.2a1.2 1.2 0 0 0-1.86 1Z" />
+      </symbol>
+      <symbol id="icon-link" viewBox="0 0 24 24">
+        <path d="M9.4 14.6 14.6 9.4" />
+        <path d="M11 6.4 12.7 4.7a4.2 4.2 0 1 1 6 6L17 12.4" />
+        <path d="M13 17.6 11.3 19.3a4.2 4.2 0 1 1-6-6L7 11.6" />
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <path d="m15.8 15.8 4.2 4.2" />
+        <circle cx="10.5" cy="10.5" r="6.2" />
+      </symbol>
+      <symbol id="icon-bolt" viewBox="0 0 24 24">
+        <path d="m13 2-8 12h6l-1 8 9-13h-6Z" />
+      </symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+    </svg>
+
+    <main class="app-shell" id="homeView">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="PulseDesk home">
+          <span class="brand-mark">PD</span>
+          <span>
+            <strong>PulseDesk</strong>
+            <small>Shareable experience console</small>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <button class="button button-ghost" id="previewBtn" type="button">
+            <svg><use href="#icon-play"></use></svg>
+            Preview
+          </button>
+          <button class="button button-primary" id="copyTopBtn" type="button">
+            <svg><use href="#icon-copy"></use></svg>
+            Copy link
+          </button>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="Experience builder">
+        <aside class="library-panel" aria-labelledby="libraryTitle">
+          <div class="panel-heading">
+            <span class="eyebrow">Library</span>
+            <h1 id="libraryTitle">Experience library</h1>
+          </div>
+          <div class="segmented-control" aria-label="Filter templates">
+            <button class="segment is-active" type="button" data-filter="all">All</button>
+            <button class="segment" type="button" data-filter="scary">Scary</button>
+            <button class="segment" type="button" data-filter="system">System</button>
+            <button class="segment" type="button" data-filter="social">Social</button>
+          </div>
+          <div class="prank-list" id="prankGrid"></div>
+        </aside>
+
+        <section class="preview-panel" aria-labelledby="previewTitle">
+          <div class="preview-toolbar">
+            <div>
+              <span class="eyebrow">Live Preview</span>
+              <h2 id="previewTitle">Focus Calibration</h2>
+            </div>
+            <span class="status-pill" id="difficultyLabel">Medium</span>
+          </div>
+          <div class="browser-frame" aria-live="polite">
+            <div class="browser-bar">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+              <p id="previewUrl">secure-check.app/session</p>
+            </div>
+            <div class="preview-screen" id="previewScreen"></div>
+          </div>
+        </section>
+
+        <aside class="setup-panel" aria-labelledby="setupTitle">
+          <div class="panel-heading">
+            <span class="eyebrow">Setup</span>
+            <h2 id="setupTitle">Share settings</h2>
+            <p id="selectedTone">A clean calibration page that turns into a sudden scare.</p>
+          </div>
+
+          <label class="field">
+            <span>Friend name</span>
+            <input id="nameInput" type="text" maxlength="24" placeholder="Rahim" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span>Timing</span>
+            <select id="delayInput">
+              <option value="quick">Quick</option>
+              <option value="normal" selected>Natural</option>
+              <option value="slow">Slow burn</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Status message</span>
+            <textarea id="messageInput" maxlength="90">Please wait while verification continues.</textarea>
+          </label>
+
+          <div class="share-box">
+            <label for="shareLink">Generated link</label>
+            <div class="share-row">
+              <input id="shareLink" type="text" readonly />
+              <button class="icon-button" id="copyBtn" type="button" aria-label="Copy generated link">
+                <svg><use href="#icon-copy"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <button class="button button-danger run-button" id="runBtn" type="button">
+            <svg><use href="#icon-bolt"></use></svg>
+            Run sequence
+          </button>
+        </aside>
+      </section>
+    </main>
+
+    <main class="runner hidden" id="runnerView">
+      <button class="runner-exit" id="exitBtn" type="button" aria-label="Close session">
+        <svg><use href="#icon-x"></use></svg>
+        Close
+      </button>
+      <section class="prank-stage" id="prankStage"></section>
+    </main>
+
+    <div class="jumpscare" id="jumpscare" aria-hidden="true">
+      <img src="assets/jumpscare-face.png" alt="" />
+      <div class="flash"></div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
